@@ -7,13 +7,13 @@ where o.order_id is null ;
 -- заказы есть, но ни один не оплачен 
 select c.customer_id, city, c.signup_date 
 from shop.customers c
-left join shop.orders o on c.customer_id=o.customer_id
+join shop.orders o on c.customer_id=o.customer_id
 group by c.customer_id
 having count (*) filter(where status = 'paid')=0 ;
 
 -- 2.4. заказы без товаров
 select count(o.order_id) filter(where oi.order_id is null) as empty_orders, count(*) as all_orders, 
-round(100*count(o.order_id) filter(where oi.order_id is null)/count(*), 1),
+round(100.0*count(o.order_id) filter(where oi.order_id is null)/count(*), 1),
 count(o.order_id) filter (where status='paid' and oi.order_id is null)
 from shop.orders o 
 left join (select distinct order_id from shop.order_items) oi on o.order_id=oi.order_id;

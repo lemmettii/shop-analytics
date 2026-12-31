@@ -19,39 +19,24 @@ group by month
 order by month; 
 
 -- 2.1. выручка по категориям
-select sum(qty*oi.price) as revenue,count(qty) as qty, category, count(distinct(o.order_id)) as orders_count
+select sum(qty*oi.price) as revenue, sum(qty) as qty, category, count(distinct(o.order_id)) as orders_count
 from shop.order_items oi 
 join shop.orders o on oi.order_id=o.order_id
 join shop.products p on oi.product_id=p.product_id
 where status='paid'
 group by category
-order by revenue desc
+order by revenue desc;
 
  -- 2.2. топ 10 покупателей 
- with revenue as(
+ with customer_revenue as(
 select c.customer_id, sum(qty*oi.price) as revenue, city
 from shop.customers c 
 join shop.orders o on c.customer_id=o.customer_id
 join shop.order_items oi on o.order_id=oi.order_id
 where status ='paid'
-group by c.customer_id
-order by revenue desc, c.customer_id 
-limit 10
+group by c.customer_id, city
 )
 select customer_id, revenue, city, round(100*revenue/sum(revenue) over(), 2) as revenue_share
-from revenue 
-order by revenue desc, customer_id 
-limit 10 
-
--- 2.3. покупатели без заказов 
-select c.customer_id, city, c.signup_date 
-from shop.customers c
-left join shop.orders o on c.customer_id=o.customer_id
-where o.order_id is null 
-
--- заказы есть, но ни один не оплачен 
-select c.customer_id, city, c.signup_date 
-from shop.customers c
-left join shop.orders o on c.customer_id=o.customer_id
-group by c.customer_id
-having count (*) filter(where status = 'paid')=0
+from customer_revenue 
+order by revenue_share desc, customer_id
+limit 10 ;
